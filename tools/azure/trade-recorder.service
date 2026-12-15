@@ -1,0 +1,30 @@
+# Runs tools/record_loop.sh as a service on the recording VM: it starts at boot
+# and restarts if the loop dies, and a restarted loop carries on to the end of
+# the same recording period (data/RECORD_UNTIL). It exits, and stays stopped,
+# when the period ends or data/STOP_RECORDING appears.
+#
+# A template: tools/azure/recorder.sh deploy fills in @USER@, @DIR@ and @DAYS@
+# and installs it as /etc/systemd/system/trade-recorder.service.
+
+[Unit]
+Description=Binance market-data recording loop (trade)
+Wants=network-online.target
+After=network-online.target time-sync.target
+
+[Service]
+Type=simple
+User=@USER@
+WorkingDirectory=@DIR@
+Environment=TRADE_BIN=@DIR@/bin/trade
+Environment=COMPRESS=1
+Environment=MIN_FREE_GB=3
+Environment=UNTIL_FILE=data/RECORD_UNTIL
+ExecStart=/bin/bash @DIR@/tools/record_loop.sh @DAYS@ config/record_cloud.toml
+Restart=on-failure
+RestartSec=30
+# systemctl stop sends SIGTERM to the loop and the recorder; the recorder
+# closes its file cleanly within a second
+TimeoutStopSec=60
+
+[Install]
+WantedBy=multi-user.target

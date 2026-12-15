@@ -1,5 +1,6 @@
 #include "core/log.hpp"
 
+#include <chrono>
 #include <filesystem>
 #include <utility>
 
@@ -14,11 +15,12 @@ namespace {
 quill::Logger* g_logger = nullptr;
 }
 
-void init_logging(const std::string& log_file, int backend_core) {
+void init_logging(const std::string& log_file, int backend_core, int backend_sleep_ms) {
   if (g_logger != nullptr) return;
 
   quill::BackendOptions opts;
   if (backend_core >= 0) opts.cpu_affinity = static_cast<std::uint16_t>(backend_core);
+  if (backend_sleep_ms > 0) opts.sleep_duration = std::chrono::milliseconds(backend_sleep_ms);
   quill::Backend::start(opts);
 
   auto console = quill::Frontend::create_or_get_sink<quill::ConsoleSink>("console");

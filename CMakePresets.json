@@ -16,6 +16,15 @@
       }
     },
     {
+      "name": "portable",
+      "inherits": "release",
+      "description": "Release build that runs on any x86-64 CPU (no -march=native), for servers such as an Azure VM",
+      "cacheVariables": {
+        "TRADE_NATIVE": "OFF",
+        "TRADE_BENCH": "OFF"
+      }
+    },
+    {
       "name": "relwithdebinfo",
       "inherits": "base",
       "cacheVariables": { "CMAKE_BUILD_TYPE": "RelWithDebInfo" }
@@ -31,11 +40,13 @@
   ],
   "buildPresets": [
     { "name": "release", "configurePreset": "release", "jobs": 3 },
+    { "name": "portable", "configurePreset": "portable", "jobs": 3 },
     { "name": "relwithdebinfo", "configurePreset": "relwithdebinfo", "jobs": 3 },
     { "name": "debug", "configurePreset": "debug", "jobs": 3 }
   ],
   "testPresets": [
     { "name": "release", "configurePreset": "release", "output": { "outputOnFailure": true } },
+    { "name": "portable", "configurePreset": "portable", "output": { "outputOnFailure": true } },
     { "name": "debug", "configurePreset": "debug", "output": { "outputOnFailure": true } }
   ]
 }

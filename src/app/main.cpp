@@ -131,7 +131,10 @@ void recorder_loop(MdQueue& q, MdRecorder& rec, const std::atomic<bool>& done) {
     }
     if (idle) {
       if (done.load(std::memory_order_acquire)) break;
-      std::this_thread::sleep_for(std::chrono::milliseconds(1));  // recording is not latency critical
+      // recording is not latency critical: 5 ms is ~25 events at a busy
+      // market's pace (the queue holds 8,192), and waking every 1 ms cost
+      // about 4% of a core, a third of a small cloud VM's steady CPU budget
+      std::this_thread::sleep_for(std::chrono::milliseconds(5));
     }
   }
   rec.flush();
@@ -444,7 +447,7 @@ int main(int argc, char** argv) {
   std::signal(SIGINT, on_signal);
   std::signal(SIGTERM, on_signal);
 
-  init_logging(cfg.log_dir + "/trade_" + a.mode + ".log", cfg.threads.log_core);
+  init_logging(cfg.log_dir + "/trade_" + a.mode + ".log", cfg.threads.log_core, cfg.threads.log_sleep_ms);
   prepare_thread_logging();
   TscClock::calibrate();
   TLOG_INFO("trade {} | TSC {:.4f} ns/tick", a.mode, TscClock::ns_per_tick());

@@ -12,7 +12,10 @@ namespace trade {
 
 // Starts the backend thread (optionally pinned) and creates the root logger,
 // writing to the console and to `log_file` (empty = console only).
-void init_logging(const std::string& log_file, int backend_core = -1);
+// `backend_sleep_ms` > 0 makes the idle backend sleep that long between polls.
+// Quill's default (0.5 us) keeps it near a third of a core busy: fine on a
+// trading box, too much for a small burstable VM.
+void init_logging(const std::string& log_file, int backend_core = -1, int backend_sleep_ms = 0);
 
 // Pre-allocates the calling thread's log queue so its first log call does not
 // allocate. Call at the start of every hot thread.

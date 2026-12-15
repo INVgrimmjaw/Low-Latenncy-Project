@@ -18,6 +18,7 @@ struct ThreadConfig {
   int engine_core{3};
   int gateway_core{4};
   int log_core{-1};
+  int log_sleep_ms{0};  // idle sleep of the logging thread; 0 = Quill's default (0.5 us, about a third of a core)
 };
 
 struct AppConfig {

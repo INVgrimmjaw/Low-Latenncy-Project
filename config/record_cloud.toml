@@ -1,0 +1,32 @@
+# Market-data recording on a small cloud VM (e.g. an Azure free-tier B1s:
+# 1 vCPU, 1 GB). Used by tools/azure/recorder.sh through tools/record_loop.sh.
+# Live Binance mainnet public streams. No API key needed.
+# Same streams and checks as record.toml, but no thread is pinned: the VM has
+# one or two cores, and the recorder sleeps on the socket.
+
+[market]
+symbol = "BTCUSDT"
+base_asset = "BTC"
+quote_asset = "USDT"
+tick_size = "0.01"
+ws_host = "stream.binance.com"
+ws_port = "9443"
+rest_host = "api.binance.com"
+depth_interval_ms = 100
+snapshot_limit = 1000
+verify_book = true          # compare the streamed book with a REST snapshot...
+verify_interval_s = 60      # ...this often
+busy_poll = false           # sleep on the socket: a spinning core would use up a burstable VM's CPU credits
+
+[threads]                   # -1 = do not pin
+md_core = -1
+engine_core = -1
+gateway_core = -1
+log_core = -1
+log_sleep_ms = 10           # the logging thread polls every 10 ms instead of every 0.5 us,
+                            # which alone took 28% of a core: more than a B1s may use steadily
+
+[paths]
+data_dir = "data"
+out_dir = "out"
+log_dir = "logs"

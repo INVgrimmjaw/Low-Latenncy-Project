@@ -88,6 +88,8 @@ AppConfig load_config(const std::string& path) {
   c.threads.engine_core = r.integer("threads.engine_core", c.threads.engine_core);
   c.threads.gateway_core = r.integer("threads.gateway_core", c.threads.gateway_core);
   c.threads.log_core = r.integer("threads.log_core", c.threads.log_core);
+  c.threads.log_sleep_ms = r.integer("threads.log_sleep_ms", c.threads.log_sleep_ms);
+  if (c.threads.log_sleep_ms < 0) throw std::runtime_error("config: threads.log_sleep_ms must be >= 0");
 
   c.mm.tick_size = tick;
   c.mm.quote_qty = r.fixed("strategy.quote_qty", "0.0001");

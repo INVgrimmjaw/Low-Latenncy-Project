@@ -56,6 +56,37 @@ closes, start it from Windows with
 `Start-Process wsl.exe -ArgumentList "-d","Ubuntu-24.04","--","bash","/mnt/d/Projects/Trade/tools/record_loop.sh","7" -WindowStyle Hidden`,
 and keep the laptop awake: sleep pauses WSL, and the recording resyncs afterwards with a gap.
 
+### Recording on an Azure VM (free tier)
+
+To record for days without keeping the laptop on, run the same loop on a small
+cloud VM. It needs no Binance keys: the market-data streams are public.
+
+1. Create the SSH key in WSL (once): `ssh-keygen -t ed25519 -N "" -f ~/.ssh/trade_azure`.
+2. In the Azure portal, create a virtual machine:
+   - **Image:** Ubuntu Server 24.04 LTS, x64.
+   - **Size:** B1s, or another x64 size marked "free services eligible". Not an
+     Arm size such as B2pts v2: the build is for x86-64.
+   - **Region:** Japan East. Binance's servers are in Tokyo, and Binance refuses
+     US regions (HTTP 451). Deploy checks this first.
+   - **Disk:** 64 GB SSD. Each finished hour is gzipped, about 4 times smaller,
+     so 7 days take roughly 10 GB.
+   - **Authentication:** SSH public key; paste `~/.ssh/trade_azure.pub`.
+     **Inbound ports:** SSH (22) only.
+3. From WSL, in the project folder (the VM's user and public IP from the portal):
+
+```bash
+tools/azure/recorder.sh deploy azureuser@<vm-ip>   # check the VM, build, copy, start a 7-day recording
+tools/azure/recorder.sh status azureuser@<vm-ip>   # progress, disk, recent log lines
+tools/azure/recorder.sh pull   azureuser@<vm-ip>   # download finished hours into data/ (only new ones)
+tools/azure/recorder.sh stop   azureuser@<vm-ip>   # stop for good; the current hour is kept
+```
+
+Deploy builds the `portable` preset (no `-march=native`, so it runs on Azure's
+CPUs) and installs the loop as a systemd service with `config/record_cloud.toml`.
+After a reboot the service carries on to the end of the same 7-day period
+(kept in `data/RECORD_UNTIL` on the VM); `fresh` instead of `deploy` starts a
+new one. When you have pulled the data, stop or delete the VM in the portal.
+
 ### Research: many recordings, parameter grids, markouts
 
 ```bash
