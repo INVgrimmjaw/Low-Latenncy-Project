@@ -1,0 +1,54 @@
+# Live Binance mainnet market data, simulated fills (paper trading). No API key needed.
+# Also used by `--mode record`.
+
+[market]
+symbol = "BTCUSDT"
+base_asset = "BTC"
+quote_asset = "USDT"
+tick_size = "0.01"
+ws_host = "stream.binance.com"
+ws_port = "9443"
+rest_host = "api.binance.com"
+depth_interval_ms = 100
+snapshot_limit = 1000
+verify_book = true          # compare the streamed book with a REST snapshot...
+verify_interval_s = 60      # ...this often
+busy_poll = true            # spin on the socket (one full core) instead of sleeping
+
+[threads]                   # CPU cores to pin to; -1 = do not pin
+md_core = 2
+engine_core = 3
+gateway_core = 4
+log_core = -1
+
+[strategy]
+quote_qty = "0.0001"                # BTC per quote (~$10)
+min_half_spread_ticks = 1
+vol_mult = 1.5                      # half spread >= vol_mult * sigma(mid changes)
+ewma_alpha = 0.05
+skew_ticks_at_max_inventory = 5
+max_inventory = "0.001"
+
+[engine]
+requote_ticks = 2                   # move a resting quote only if the target moved >= this
+min_requote_interval_ms = 250
+kill_file = "KILL"                  # `touch KILL` trips the kill switch
+stats_interval_s = 10
+
+[risk]
+max_order_qty = "0.001"
+max_position = "0.002"              # counts open orders that could still fill
+max_order_notional = "500"
+price_band_bps = 50
+max_open_orders = 4
+max_orders_per_10s = 40             # Binance spot allows 50 / 10s; stay below it
+daily_loss_limit = "50"             # USDT
+
+[sim]
+latency_ms = 50                     # one way, home connection to Binance (Tokyo)
+maker_fee_bps = 10                  # Binance standard spot fee, no BNB discount
+
+[paths]
+data_dir = "data"
+out_dir = "out"
+log_dir = "logs"

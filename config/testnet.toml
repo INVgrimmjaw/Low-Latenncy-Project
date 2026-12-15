@@ -1,0 +1,61 @@
+# Binance Spot TESTNET: testnet market data and real orders with test funds.
+# Credentials come from the environment or ~/.trade/keys.env, never from this file:
+#   BINANCE_API_KEY=...            (from https://testnet.binance.vision)
+#   BINANCE_ED25519_KEY=/home/you/.trade/test-prv-key.pem   (recommended)
+#   BINANCE_API_SECRET=...         (HMAC fallback)
+
+[market]
+symbol = "BTCUSDT"
+base_asset = "BTC"
+quote_asset = "USDT"
+tick_size = "0.01"
+ws_host = "stream.testnet.binance.vision"
+ws_port = "443"
+rest_host = "testnet.binance.vision"
+depth_interval_ms = 100
+snapshot_limit = 1000
+verify_book = true
+verify_interval_s = 60
+busy_poll = true
+
+[threads]
+md_core = 2
+engine_core = 3
+gateway_core = 4
+log_core = -1
+
+[strategy]
+quote_qty = "0.0001"
+min_half_spread_ticks = 1
+vol_mult = 1.5
+ewma_alpha = 0.05
+skew_ticks_at_max_inventory = 5
+max_inventory = "0.001"
+
+[engine]
+requote_ticks = 2                   # testnet: requote a little less eagerly
+min_requote_interval_ms = 250
+kill_file = "KILL"
+stats_interval_s = 10
+
+[risk]
+max_order_qty = "0.001"
+max_position = "0.002"
+max_order_notional = "500"
+price_band_bps = 50
+max_open_orders = 4
+max_orders_per_10s = 30
+daily_loss_limit = "50"
+
+[gateway]
+host = "ws-api.testnet.binance.vision"
+port = "443"
+target = "/ws-api/v3"
+recv_window_ms = 5000
+busy_poll = true
+drop_file = "DROP_GATEWAY"   # `touch DROP_GATEWAY` drops the connection once, to test fill recovery
+
+[paths]
+data_dir = "data"
+out_dir = "out"
+log_dir = "logs"

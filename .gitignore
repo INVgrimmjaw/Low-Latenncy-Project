@@ -1,0 +1,11 @@
+build/
+data/
+out/
+logs/
+KILL
+DROP_GATEWAY
+*.pem
+*.key
+.env
+keys.env
+__pycache__/
