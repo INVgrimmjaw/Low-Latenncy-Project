@@ -56,36 +56,56 @@ closes, start it from Windows with
 `Start-Process wsl.exe -ArgumentList "-d","Ubuntu-24.04","--","bash","/mnt/d/Projects/Trade/tools/record_loop.sh","7" -WindowStyle Hidden`,
 and keep the laptop awake: sleep pauses WSL, and the recording resyncs afterwards with a gap.
 
-### Recording on an Azure VM (free tier)
+### Recording on a cloud VM (Google Cloud)
 
 To record for days without keeping the laptop on, run the same loop on a small
 cloud VM. It needs no Binance keys: the market-data streams are public.
 
-1. Create the SSH key in WSL (once): `ssh-keygen -t ed25519 -N "" -f ~/.ssh/trade_azure`.
-2. In the Azure portal, create a virtual machine:
-   - **Image:** Ubuntu Server 24.04 LTS, x64.
-   - **Size:** B1s, or another x64 size marked "free services eligible". Not an
-     Arm size such as B2pts v2: the build is for x86-64.
-   - **Region:** Japan East. Binance's servers are in Tokyo, and Binance refuses
-     US regions (HTTP 451). Deploy checks this first.
-   - **Disk:** 64 GB SSD. Each finished hour is gzipped, about 4 times smaller,
-     so 7 days take roughly 10 GB.
-   - **Authentication:** SSH public key; paste `~/.ssh/trade_azure.pub`.
-     **Inbound ports:** SSH (22) only.
-3. From WSL, in the project folder (the VM's user and public IP from the portal):
+1. Create the SSH key in WSL (once): `ssh-keygen -t ed25519 -N "" -C trader -f ~/.ssh/trade_vm`.
+   The last word of `~/.ssh/trade_vm.pub`, `trader`, becomes the login name on the VM.
+2. In the Google Cloud console, select the project, open Cloud Shell (the `>_`
+   button) and create the VM, with the line from `~/.ssh/trade_vm.pub` in place of `<PUBLIC KEY>`:
 
 ```bash
-tools/azure/recorder.sh deploy azureuser@<vm-ip>   # check the VM, build, copy, start a 7-day recording
-tools/azure/recorder.sh status azureuser@<vm-ip>   # progress, disk, recent log lines
-tools/azure/recorder.sh pull   azureuser@<vm-ip>   # download finished hours into data/ (only new ones)
-tools/azure/recorder.sh stop   azureuser@<vm-ip>   # stop for good; the current hour is kept
+gcloud services enable compute.googleapis.com
+gcloud compute instances create trade-recorder --zone=asia-south1-a \
+  --machine-type=e2-small --image-family=ubuntu-2404-lts-amd64 --image-project=ubuntu-os-cloud \
+  --boot-disk-size=30GB --boot-disk-type=pd-balanced --no-service-account --no-scopes \
+  --metadata=enable-oslogin=FALSE,ssh-keys="trader:<PUBLIC KEY>"
 ```
 
-Deploy builds the `portable` preset (no `-march=native`, so it runs on Azure's
-CPUs) and installs the loop as a systemd service with `config/record_cloud.toml`.
+3. From WSL, in the project folder, with the `EXTERNAL_IP` the command printed:
+
+```bash
+tools/cloud/recorder.sh deploy trader@<external-ip>   # check the VM, build, copy, start a 7-day recording
+tools/cloud/recorder.sh status trader@<external-ip>   # progress, disk, recent log lines
+tools/cloud/recorder.sh pull   trader@<external-ip>   # download finished hours into data/ (only new ones)
+tools/cloud/recorder.sh stop   trader@<external-ip>   # stop for good; the current hour is kept
+```
+
+4. When you have pulled the data, delete the VM, in Cloud Shell:
+   `gcloud compute instances delete trade-recorder --zone=asia-south1-a`.
+
+Why these settings:
+
+- **Region:** `asia-south1` is Mumbai. Binance refuses US regions (HTTP 451),
+  and Google's always-free VM exists only in US regions, so this VM uses the
+  free-trial credit. Deploy checks that Binance answers first.
+- **Image and machine:** Ubuntu 24.04 on x86-64, which the build needs. Not an Arm machine type.
+- **Disk:** the image's default is 10 GB, too small. Each finished hour is
+  gzipped, about 4 times smaller, so 7 days take roughly 10 GB. Deploy checks the free space.
+- **OS Login off:** with it on, the VM ignores SSH keys given in its metadata.
+- **No service account:** the VM gets no access to the Google Cloud project.
+
+Deploy builds the `portable` preset (no `-march=native`, so it runs on any
+x86-64 CPU) and installs the loop as a systemd service with `config/record_cloud.toml`.
 After a reboot the service carries on to the end of the same 7-day period
 (kept in `data/RECORD_UNTIL` on the VM); `fresh` instead of `deploy` starts a
-new one. When you have pulled the data, stop or delete the VM in the portal.
+new one.
+
+`recorder.sh` works with any other Ubuntu 24.04 x86-64 server outside the US.
+On Azure: size B1s or B2ats v2 (not B2pts v2, which is Arm), a 64 GB disk, the
+same public key, and only SSH (22) open.
 
 ### Research: many recordings, parameter grids, markouts
 

@@ -3,7 +3,7 @@
 # the same recording period (data/RECORD_UNTIL). It exits, and stays stopped,
 # when the period ends or data/STOP_RECORDING appears.
 #
-# A template: tools/azure/recorder.sh deploy fills in @USER@, @DIR@ and @DAYS@
+# A template: tools/cloud/recorder.sh deploy fills in @USER@, @DIR@ and @DAYS@
 # and installs it as /etc/systemd/system/trade-recorder.service.
 
 [Unit]

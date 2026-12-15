@@ -1,5 +1,6 @@
-# Market-data recording on a small cloud VM (e.g. an Azure free-tier B1s:
-# 1 vCPU, 1 GB). Used by tools/azure/recorder.sh through tools/record_loop.sh.
+# Market-data recording on a small shared-core cloud VM (e.g. Google Cloud
+# e2-small or Azure B1s). Used by tools/cloud/recorder.sh through
+# tools/record_loop.sh.
 # Live Binance mainnet public streams. No API key needed.
 # Same streams and checks as record.toml, but no thread is pinned: the VM has
 # one or two cores, and the recorder sleeps on the socket.
@@ -24,7 +25,7 @@ engine_core = -1
 gateway_core = -1
 log_core = -1
 log_sleep_ms = 10           # the logging thread polls every 10 ms instead of every 0.5 us,
-                            # which alone took 28% of a core: more than a B1s may use steadily
+                            # which alone took 28% of a core: more than the smallest VMs may use steadily
 
 [paths]
 data_dir = "data"

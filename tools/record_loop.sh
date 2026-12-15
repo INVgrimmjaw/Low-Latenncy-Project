@@ -15,7 +15,7 @@
 #   TRADE_BIN    the binary to record with (default ~/build/trade/release/trade)
 #   MIN_FREE_GB  stop when less than this is free on the data disk (default 20)
 #   COMPRESS=1   gzip each finished hour to <file>.bin.gz, about 4x smaller
-#                (gunzip before backtesting; tools/azure/recorder.sh pull does)
+#                (gunzip before backtesting; tools/cloud/recorder.sh pull does)
 #   UNTIL_FILE   a file that keeps the end time: a loop restarted after a reboot
 #                carries on to the same end instead of starting DAYS again.
 #                Delete the file to start a new recording period.

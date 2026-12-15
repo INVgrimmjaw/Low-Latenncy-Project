@@ -18,7 +18,7 @@
     {
       "name": "portable",
       "inherits": "release",
-      "description": "Release build that runs on any x86-64 CPU (no -march=native), for servers such as an Azure VM",
+      "description": "Release build that runs on any x86-64 CPU (no -march=native), for servers such as a cloud VM",
       "cacheVariables": {
         "TRADE_NATIVE": "OFF",
         "TRADE_BENCH": "OFF"
